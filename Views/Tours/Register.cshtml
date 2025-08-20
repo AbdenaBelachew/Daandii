@@ -1,0 +1,119 @@
+@model Daandii.Models.TourRegistration
+@{
+    ViewData["Title"] = "Register for Tour";
+    string tourTitle = ViewData["TourTitle"]?.ToString();
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            background: #fff;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 15px;
+            text-align: center;
+        }
+        .card-header h6 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .card-body {
+            padding: 25px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .form-control, .form-control:focus {
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            box-shadow: none;
+            transition: border-color 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #007bff;
+        }
+        .btn-primary {
+            background: #007bff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-back {
+            background: #6c757d;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            transition: background 0.3s ease;
+        }
+        .btn-back:hover {
+            background: #5a6268;
+        }
+        .text-danger {
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-white">Register for @tourTitle</h6>
+            </div>
+            <div class="card-body">
+                <form asp-action="Register" asp-controller="Tours" method="post">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="TourId" />
+                    <div class="form-group mb-3">
+                        <label asp-for="UserName" class="form-label">Your Name</label>
+                        <input asp-for="UserName" class="form-control" required placeholder="e.g., John Doe" />
+                        <span asp-validation-for="UserName" class="text-danger"></span>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Contacts" class="form-label">Email Address</label>
+                        <input asp-for="Contacts" class="form-control" type="email" required placeholder="e.g., john@example.com" />
+                        <span asp-validation-for="Contacts" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Register</button>
+                        <a asp-action="Index" asp-controller="Tours" class="btn btn-back">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+        <script src="~/vendor/jquery/jquery.min.js"></script>
+        <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+        <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+        <script src="~/js/sb-admin-2.min.js"></script>
+    }
+</body>
+</html>

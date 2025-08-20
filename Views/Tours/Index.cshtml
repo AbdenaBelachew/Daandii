@@ -1,0 +1,390 @@
+@* 
+@model IEnumerable<Daandii.Models.Tour>
+@{
+    ViewData["Title"] = "Available Tours";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .tours-container {
+            max-width: 1700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 15px;
+            text-align: center;
+        }
+        .card-header h5 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .card-body {
+            padding: 20px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            max-height: 650px;
+        }
+        .tour-info {
+            color: #2c3e50;
+        }
+        .btn-register, .btn-hikers {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            transition: background 0.3s ease;
+            margin-right: 10px;
+        }
+        .btn-register {
+            background: #007bff;
+        }
+        .btn-register:hover {
+            background: #0056b3;
+        }
+        .btn-hikers {
+            background: #17a2b8;
+        }
+        .btn-hikers:hover {
+            background: #138496;
+        }
+        @@media (max-width: 767.98px) {
+            .tours-container {
+                padding: 10px;
+            }
+            .card-body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="tours-container">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-white">Available Hiking Tours</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Any())
+                {
+                    <div class="row">
+                        @foreach (var tour in Model)
+                        {
+                            <div class="col-md-4 mb-4">
+                                <div class="card shadow">
+                                    <div class="card-header">
+                                        <h5>@tour.Title</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="tour-info mb-2"><strong>Guide:</strong> @tour.Guide.Name</div>
+                                        <div class="tour-info mb-2"><strong>Date:</strong> @tour.Date</div>
+                                        <div class="tour-info mb-2"><strong>Duration:</strong> @tour.Duration</div>
+                                        <div class="tour-info mb-2"><strong>Location:</strong> @tour.Location</div>
+                                        <div class="tour-info mb-3"><strong>Description:</strong> @tour.Description</div>
+                                        <a asp-controller="Tours" asp-action="Register" asp-route-id="@tour.Id" class="btn btn-register">Register</a>
+                                        <a asp-controller="Tours" asp-action="RegisteredHikers" asp-route-id="@tour.Id" class="btn btn-hikers">View Hikers</a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center text-muted">No tours available at the moment.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="~/vendor/jquery/jquery.min.js"></script>
+        <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+        <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+        <script src="~/js/sb-admin-2.min.js"></script>
+    }
+</body>
+</html> *@
+
+@model IEnumerable<Daandii.Models.Tour>
+
+    
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .tours-container {
+            max-width: 1700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #84f39e, #022109);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 15px;
+            text-align: center;
+        }
+        .card-header h5 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .card-body {
+            padding: 20px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            max-height: 650px;
+        }
+        .tour-info {
+            color: #2c3e50;
+        }
+        .btn-register, .btn-hikers {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            transition: background 0.3s ease;
+            margin-right: 10px;
+        }
+        .btn-register {
+            background: #0056b3;
+        }
+        .btn-register:hover {
+            background: #0056b3;
+        }
+        .btn-hikers {
+            background: #17a2b8;
+        }
+        .btn-hikers:hover {
+            background: #138496;
+        }
+        @@media (max-width: 767.98px) {
+            .tours-container {
+                padding: 10px;
+            }
+            .card-body {
+                padding: 15px;
+            }
+        }
+    </style>
+
+@{
+    ViewData["Title"] = "Available Tours";
+}
+
+<div class="tours-container">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-white">Available Hiking Tours</h6>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="row">
+                    @foreach (var tour in Model)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="card shadow">
+                                <div class="card-header">
+                                    <h5>@tour.Title</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="tour-info mb-2"><strong>Guide:</strong> @tour.Guide.Name</div>
+                                    <div class="tour-info mb-2"><strong>Date:</strong> @tour.Date</div>
+                                    <div class="tour-info mb-2"><strong>Duration:</strong> @tour.Duration</div>
+                                    <div class="tour-info mb-2"><strong>Location:</strong> @tour.Location</div>
+                                    <div class="tour-info mb-3"><strong>Description:</strong> @tour.Description</div>
+
+                                @if(tour.Date > DateTime.Now){
+                                    <button class="btn btn-register" data-bs-toggle="modal" data-bs-target="#registerModal"
+                                            data-tour-id="@tour.Id"
+                                            data-tour-title="@tour.Title">
+                                        Register
+                                    </button>
+                                }
+                                    <a asp-controller="Tours" asp-action="RegisteredHikers" asp-route-id="@tour.Id" class="btn btn-hikers">
+                                        View Hikers
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-center text-muted">No tours available at the moment.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="registerForm" method="post">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Register for <span id="modalTourTitle"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="TourId" id="tourIdInput" />
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="UserName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="Contacts" class="form-control" required />
+                    </div>
+                    
+                </div>
+                <div class="modal-footer">
+                    
+                    <button type="submit" class="btn btn-success">Register</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <style>
+        .tours-container {
+            max-width: 1700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 15px;
+            text-align: center;
+        }
+        .card-header h5 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .card-body {
+            padding: 20px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            max-height: 650px;
+        }
+        .tour-info {
+            color: #2c3e50;
+        }
+        .btn-register, .btn-hikers {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            transition: background 0.3s ease;
+            margin-right: 10px;
+        }
+        .btn-register {
+            background: #007bff;
+        }
+        .btn-register:hover {
+            background: #0056b3;
+        }
+        .btn-hikers {
+            background: #17a2b8;
+        }
+        .btn-hikers:hover {
+            background: #138496;
+        }
+        @@media (max-width: 767.98px) {
+            .tours-container {
+                padding: 10px;
+            }
+            .card-body {
+                padding: 15px;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+
+      <script src="~/vendor/jquery/jquery.min.js"></script>
+   
+        <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+        <script src="~/js/sb-admin-2.min.js"></script>
+    <script>
+        // Set tour ID and title in modal
+        $('#registerModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var tourId = button.data('tour-id');
+            var tourTitle = button.data('tour-title');
+            $('#tourIdInput').val(tourId);
+            $('#modalTourTitle').text(tourTitle);
+        });
+
+        // Handle form submit via AJAX
+        $('#registerForm').on('submit', function (e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: '@Url.Action("Register", "Tours")',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function () {
+                    alert("Registration successful!");
+                    $('#registerModal').modal('hide');
+                    $('#registerForm')[0].reset();
+                },
+                error: function () {
+                    alert("An error occurred. Please try again.");
+                }
+            });
+        });
+    </script>
+}

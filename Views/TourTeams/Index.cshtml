@@ -1,0 +1,33 @@
+@model IEnumerable<Daandii.Models.TourTeam>
+
+<h1>Tour Teams</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Tour Team</a>
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+   
+            <th>Guide</th>
+            <th>Size</th>
+            <th>Trail</th>
+            <th>Itinerary</th>
+            <th>Created At</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+         
+                <td>@item.Guide?.Name</td>
+                <td>@item.Size</td>
+                <td>@item.Trail</td>
+                <td>@item.Itinerary</td>
+                <td>@item.CreatedAt</td>
+            </tr>
+        }
+    </tbody>
+</table>

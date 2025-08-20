@@ -1,0 +1,494 @@
+@model IEnumerable<Daandii.Models.Guide>
+@{
+    ViewData["Title"] = "Guides";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .table-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            background: #fff;
+        }
+        .card-header {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 15px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header h6 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .table {
+            width: 100%;
+            color: #2c3e50;
+        }
+        .table th, .table td {
+            vertical-align: middle;
+        }
+        .table-responsive {
+            position: relative;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+        }
+        .btn-view-file, .btn-download-certificate, .btn-approve, .btn-cancel, .btn-add-guide, .btn-create-tour {
+            color: #007bff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .btn-view-file:hover, .btn-download-certificate:hover, .btn-approve:hover, .btn-cancel:hover, .btn-add-guide:hover, .btn-create-tour:hover {
+            color: #0056b3;
+            text-decoration: none;
+        }
+        .btn-download-certificate i, .btn-approve i, .btn-cancel i, .btn-add-guide i, .btn-create-tour i {
+            margin-right: 5px;
+        }
+        .btn-download-certificate.loading, .btn-approve.loading {
+            position: relative;
+        }
+        .btn-download-certificate.loading::after, .btn-approve.loading::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-left: 5px;
+        }
+        @@keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .text-danger {
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        .alert-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            max-width: 400px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            font-weight: 600;
+        }
+        .form-control {
+            border-radius: 5px;
+        }
+        @@media (max-width: 767.98px) {
+            .table-container {
+                padding: 10px;
+            }
+            .card-body {
+                padding: 15px;
+            }
+            .alert-container {
+                top: 10px;
+                right: 10px;
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="table-container">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert-container">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert-container">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-white">Guides List</h6>
+                @* <button type="button" class="btn btn-primary btn-sm btn-add-guide" data-bs-toggle="modal" data-bs-target="#createModal">
+                    <i class="fas fa-plus"></i> Add Guide
+                </button> *@
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                        <thead style="color: #1b1313;">
+                            <tr>
+                                <th>Name</th>
+                                <th>Contact</th>
+                                <th>Certification</th>
+                                <th>Created At</th>
+                                <th>Status</th>
+                                <th>Tours</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody style="color: #312d2d;">
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.Contact)</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.Certification))
+                                        {
+                                            <a href="@item.Certification" target="_blank" class="btn-view-file">View File</a>
+                                        }
+                                        else
+                                        {
+                                            <span>No File</span>
+                                        }
+                                    </td>
+                                    <td>@Html.DisplayFor(modelItem => item.CreatedAt)</td>
+                                    <td>
+                                        @if (item.Status == "Approved")
+                                        {
+                                            <button class="btn btn-success btn-sm" disabled>@item.Status</button>
+                                        }
+                                        else if (item.Status == "Pending")
+                                        {
+                                            <button class="btn btn-warning btn-sm" disabled>@item.Status</button>
+                                        }
+                                        else if (item.Status == "Rejected")
+                                        {
+                                            <button class="btn btn-danger btn-sm" disabled>@item.Status</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-secondary btn-sm" disabled>@item.Status</button>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Tours != null && item.Tours.Any())
+                                        {
+                                            <ul>
+                                                @foreach (var tour in item.Tours)
+                                                {
+                                                    <li>@tour.Title (Date: @tour.Date</li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            <span>No Tours</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-info btn-sm">View Details</a>
+                                        @if (item.Status != "Approved")
+                                        {
+                                            <button type="button" class="btn btn-success btn-sm btn-approve" data-bs-toggle="modal" data-bs-target="#approveModal-@item.Id" style="color: white;" >
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                            <div class="modal fade" id="approveModal-@item.Id" tabindex="-1" aria-labelledby="approveModalLabel-@item.Id" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="approveModalLabel-@item.Id">Confirm Approval</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            Are you sure you want to approve the guide <strong>@item.Name</strong>?
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary btn-cancel" data-bs-dismiss="modal"><i class="fas fa-times"></i> Cancel</button>
+                                                            <form asp-action="Approve" asp-controller="Guides" method="post" class="approve-form" data-gid="@item.Id">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="Gid" value="@item.Id" />
+                                                                <input type="hidden" name="action" value="approve" />
+                                                                <button type="submit" class="btn btn-success" ><i class="fas fa-check" style="color: white;" ></i> Approve</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-primary btn-sm btn-create-tour" data-bs-toggle="modal" data-bs-target="#createTourModal" data-guide-id="@item.Id" data-guide-name="@item.Name" style="color: white;">
+                                                <i class="fas fa-plus"></i> Create Tour
+                                            </button>
+                                            <button class="btn btn-primary btn-sm btn-download-certificate" data-gid="@item.Id" style="color: white;"><i class="fas fa-download"  style="color: white;"></i> Download Certificate</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Tour Modal -->
+        <div class="modal fade" id="createTourModal" tabindex="-1" aria-labelledby="createTourModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createTourModalLabel"> <strong>Create New Tour for <span id="guideName"></strong></span></h5>
+                        
+                    </div>
+                    <div class="modal-body">
+                        <form asp-action="CreateTour" asp-controller="Guides" method="post" id="createTourForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="GuideId" id="tourGuideId" />
+                            <div class="form-group">
+                                <label for="Title" class="control-label">Tour Title</label>
+                                <input name="Title" class="form-control" required />
+                                <span class="text-danger field-validation-error" data-valmsg-for="Title"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Description" class="control-label">Tour Description</label>
+                                <input name="Description" class="form-control" required />
+                                <span class="text-danger field-validation-error" data-valmsg-for="Description"></span>
+                            </div>
+                             <div class="form-group">
+                                <label for="Duration" class="control-label">Tour Duration</label>
+                                <input name="Duration" class="form-control" required />
+                                <span class="text-danger field-validation-error" data-valmsg-for="Duration"></span>
+                            </div>
+                              <div class="form-group">
+                                <label for="Location" class="control-label">Tour Location</label>
+                                <input name="Location" class="form-control" required />
+                                <span class="text-danger field-validation-error" data-valmsg-for="Location"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Date" class="control-label">Tour Date</label>
+                                <input name="Date" type="date" class="form-control" required />
+                                <span class="text-danger field-validation-error" data-valmsg-for="Date"></span>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-danger btn-cancel" data-bs-dismiss="modal" style="color: white"><i class="fas fa-times"></i> Cancel</button>
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Create</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="~/vendor/jquery/jquery.min.js"></script>
+   
+        <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+        <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+        <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+        <script src="~/js/sb-admin-2.min.js"></script>
+        <script src="~/lib/jquery-validation/jquery.validate.min.js"></script>
+        <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+        <script>
+            $(document).ready(function () {
+                // Debugging: Check if scripts are loaded
+                if (typeof jQuery === 'undefined') {
+                    console.error('jQuery is not loaded.');
+                }
+                if (typeof bootstrap === 'undefined') {
+                    console.error('Bootstrap is not loaded.');
+                }
+
+                // Initialize DataTable
+                $('#dataTable').DataTable({
+                    pageLength: 7,
+                    lengthMenu: [5, 10, 15, 25, 50],
+                    responsive: true,
+                    order: [[0, 'asc']],
+                    columnDefs: [
+                        { targets: '_all', className: 'dt-head-center dt-body-center' }
+                    ],
+                    drawCallback: function () {
+                        // Re-bind modal events after DataTable redraw
+                        $('.btn-approve').off('click').on('click', function () {
+                            var target = $(this).data('bs-target');
+                            console.log('Approve button clicked, target modal:', target);
+                            if ($(target).length) {
+                                $(target).modal('show');
+                            } else {
+                                console.error('Modal not found for target:', target);
+                            }
+                        });
+
+                        // Re-bind create tour button events
+                        $('.btn-create-tour').off('click').on('click', function () {
+                            var guideId = $(this).data('guide-id');
+                            var guideName = $(this).data('guide-name');
+                            console.log('Create tour button clicked, guideId:', guideId, 'guideName:', guideName);
+                            $('#tourGuideId').val(guideId);
+                            $('#guideName').text(guideName);
+                            $('#createTourModal').modal('show');
+                        });
+
+                        // Re-bind cancel button events
+                        $('.btn-cancel').off('click').on('click', function () {
+                            var modal = $(this).closest('.modal');
+                            var modalId = modal.attr('id');
+                            console.log('Cancel button clicked, closing modal:', modalId);
+                            modal.modal('hide');
+                        });
+                    }
+                });
+
+                // Fallback: Ensure modals are initialized
+                $('.modal').each(function () {
+                    var modalId = $(this).attr('id');
+                    if (!$(this).data('bs.modal')) {
+                        console.log('Initializing modal:', modalId);
+                        new bootstrap.Modal(this);
+                    }
+                });
+
+                // Handle certificate download with AJAX
+                $('.btn-download-certificate').on('click', function () {
+                    var button = $(this);
+                    var gid = button.data('gid');
+                    button.addClass('loading').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Downloading...');
+
+                    $.ajax({
+                        url: '@Url.Action("GenerateCertificate", "Guides")',
+                        type: 'GET',
+                        data: { Gid: gid },
+                        xhrFields: {
+                            responseType: 'blob'
+                        },
+                        success: function (data, status, xhr) {
+                            var blob = new Blob([data], { type: 'application/pdf' });
+                            var url = window.URL.createObjectURL(blob);
+                            var guideName = button.closest('tr').find('td:first').text().trim().replace(/\s+/g, '_');
+                            var link = document.createElement('a');
+                            link.href = url;
+                            link.download = 'Certificate_' + guideName + '.pdf';
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            window.URL.revokeObjectURL(url);
+
+                            button.removeClass('loading').prop('disabled', false).html('<i class="fas fa-download"></i> Download Certificate');
+                        },
+                        error: function (xhr, status, error) {
+                            button.removeClass('loading').prop('disabled', false).html('<i class="fas fa-download"></i> Download Certificate');
+                            console.error('Certificate download failed:', error);
+                            alert('Failed to download certificate. Please try again.');
+                        }
+                    });
+                });
+
+                // Handle approve form submission with AJAX
+                $('.approve-form').on('submit', function (e) {
+                    e.preventDefault();
+                    var form = $(this);
+                    var button = form.find('button[type="submit"]');
+                    var gid = form.data('gid');
+                    button.addClass('loading').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Approving...');
+
+                    $.ajax({
+                        url: form.attr('action'),
+                        type: 'POST',
+                        data: form.serialize(),
+                        headers: {
+                            'RequestVerificationToken': form.find('input[name="__RequestVerificationToken"]').val()
+                        },
+                        success: function (response) {
+                            if (response.success) {
+                                console.log('Guide approved successfully, Gid:', gid);
+                                $('#approveModal-' + gid).modal('hide');
+                                window.location.reload();
+                            } else {
+                                console.error('Approval failed:', response.message);
+                                alert('Failed to approve guide: ' + response.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            button.removeClass('loading').prop('disabled', false).html('<i class="fas fa-check"></i> Approve');
+                            console.error('Approval request failed:', error);
+                            alert('Failed to approve guide. Please try again.');
+                        }
+                    });
+                });
+
+                // Auto-dismiss alerts after 5 seconds
+                setTimeout(function () {
+                    $('.alert').alert('close');
+                }, 5000);
+
+                // Client-side validation for create guide form
+                @* $('#createGuideForm').validate({
+                    rules: {
+                        Name: { required: true },
+                        Contact: { required: true },
+                        certificationFile: { required: true, accept: "pdf,png,jpg,jpeg" }
+                    },
+                    messages: {
+                        Name: "Please enter the guide's name.",
+                        Contact: "Please enter contact information.",
+                        certificationFile: {
+                            required: "Please upload a certification file.",
+                            accept: "Only PDF, PNG, or JPG files are allowed."
+                        }
+                    },
+                    errorElement: 'span',
+                    errorClass: 'text-danger field-validation-error',
+                    errorPlacement: function (error, element) {
+                        error.appendTo(element.parent());
+                    }
+                }); *@
+
+                // Client-side validation for create tour form
+                $('#createTourForm').validate({
+                    rules: {
+                        Title: { required: true },
+                        Date: { required: true },
+                        GuideId: { required: true }
+                    },
+                    messages: {
+                        Title: "Please enter the tour title.",
+                        Date: "Please select a tour date.",
+                        GuideId: "Guide ID is required."
+                    },
+                    errorElement: 'span',
+                    errorClass: 'text-danger field-validation-error',
+                    errorPlacement: function (error, element) {
+                        error.appendTo(element.parent());
+                    }
+                });
+            });
+        </script>
+    }
+</body>
+</html>

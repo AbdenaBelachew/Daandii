@@ -1,0 +1,281 @@
+@* @model Daandii.Models.Guide
+@{
+    ViewData["Title"] = "Guide Details";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .details-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            background: #fff;
+        }
+        .card-header {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 15px;
+            text-align: center;
+        }
+        .card-header h6 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .card-body {
+            padding: 25px;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .detail-value {
+            color: #495057;
+            margin-bottom: 15px;
+            word-break: break-word;
+        }
+        .btn-view-file {
+            color: #007bff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .btn-view-file:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+        .btn-back {
+            background: #6c757d;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            transition: background 0.3s ease;
+        }
+        .btn-back:hover {
+            background: #5a6268;
+        }
+        .status-approved, .status-pending, .status-rejected {
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            display: inline-block;
+        }
+        .status-approved {
+            background: #28a745;
+        }
+        .status-pending {
+            background: #ffc107;
+        }
+        .status-rejected {
+            background: #dc3545;
+        }
+        @@media (max-width: 767.98px) {
+            .details-container {
+                padding: 10px;
+            }
+            .card-body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="details-container">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-white">Guide Details - @Model.Name</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="detail-label">Name</div>
+                    <div class="detail-value">@Model.Name</div>
+                </div>
+                <div class="mb-3">
+                    <div class="detail-label">Certification</div>
+                    <div class="detail-value">@Model.Certification</div>
+                </div>
+                <div class="mb-3">
+                    <div class="detail-label">Contact Information</div>
+                    <div class="detail-value">@Model.Contact</div>
+                </div>
+                <div class="mb-3">
+                    <div class="detail-label">Certification File</div>
+                    <div class="detail-value">
+                        @if (!string.IsNullOrEmpty(Model.Certification))
+                        {
+                            <a href="@Model.Certification" target="_blank" class="btn-view-file">View Certification File</a>
+                        }
+                        else
+                        {
+                            <span>No File Uploaded</span>
+                        }
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="detail-label">Created At</div>
+                    <div class="detail-value">@Model.CreatedAt</div>
+                </div>
+                <div class="mb-3">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value">
+                        @if (Model.Status == "Approved")
+                        {
+                            <span class="status-approved">@Model.Status</span>
+                        }
+                        else if (Model.Status == "Pending")
+                        {
+                            <span class="status-pending">@Model.Status</span>
+                        }
+                        else if (Model.Status == "Rejected")
+                        {
+                            <span class="status-rejected">@Model.Status</span>
+                        }
+                        else
+                        {
+                            <span class="status-secondary">@Model.Status</span>
+                        }
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a asp-action="Index" class="btn btn-back">Back to List</a>
+                    @if (Model.Status != "Approved")
+                    {
+                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#approveModal-@Model.Id">
+                            Approve
+                        </button>
+                        <div class="modal fade" id="approveModal-@Model.Id" tabindex="-1" aria-labelledby="approveModalLabel-@Model.Id" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="approveModalLabel-@Model.Id">Confirm Approval</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Are you sure you want to approve the guide <strong>@Model.Name</strong>?
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <form asp-action="Approve" method="post" style="display: inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="Gid" value="@Model.Id" />
+                                            <input type="hidden" name="action" value="approve" />
+                                            <button type="submit" class="btn btn-success">Approve</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-action="GenerateLicense" asp-route-Gid="@Model.Id" class="btn btn-primary">Download License</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="~/vendor/jquery/jquery.min.js"></script>
+        <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+        <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+        <script src="~/js/sb-admin-2.min.js"></script>
+    }
+</body>
+</html> *@
+
+
+@model Daandii.Models.Guide
+@{
+    ViewData["Title"] = "Guide Details";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .details-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            background: #fff;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 15px;
+            text-align: center;
+        }
+        .card-body {
+            padding: 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="details-container">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-white">Guide: @Model.Name</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Certification:</strong> @Model.Certification</p>
+                <p><strong>Contact:</strong> @Model.Contact</p>
+                <p><strong>Status:</strong> @Model.Status</p>
+                @if (!string.IsNullOrEmpty(Model.Certification))
+                {
+                    <p><strong>Certification File:</strong> <a href="@Model.Certification" target="_blank">View File</a></p>
+                }
+                <h5>Tours</h5>
+                @if (Model.Tours.Any())
+                {
+                    <ul>
+                        @foreach (var tour in Model.Tours)
+                        {
+                            <li>@tour.Title - @tour.Date) (@tour.Location)</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>No tours available.</p>
+                }
+                <a asp-action="Index" class="btn btn-back">Back to List</a>
+                @if (Model.Status == "Approved")
+                {
+                    <a asp-action="CreateTour" asp-route-guideId="@Model.Id" class="btn btn-primary">Create New Tour</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="~/vendor/jquery/jquery.min.js"></script>
+        <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+        <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+        <script src="~/js/sb-admin-2.min.js"></script>
+    }
+</body>
+</html>

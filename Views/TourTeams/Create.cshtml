@@ -1,0 +1,48 @@
+@model Daandii.Models.TourTeam
+
+<h1>Create Tour Team</h1>
+@if (ViewBag.Errors != null)
+{
+    <div class="alert alert-danger">
+        <ul>
+            @foreach (var error in ViewBag.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label asp-for="GuideId" class="control-label"></label>
+        <select asp-for="GuideId" class="form-control" asp-items="@(ViewData["GuideId"] as SelectList)">
+            <option value="">-- Select Guide --</option>
+        </select>
+        <span asp-validation-for="GuideId" class="text-danger"></span>
+    </div>
+    
+    <div class="form-group">
+        <label asp-for="Size"></label>
+        <input asp-for="Size" class="form-control" type="number" min="1" />
+        <span asp-validation-for="Size" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Trail"></label>
+        <input asp-for="Trail" class="form-control" />
+        <span asp-validation-for="Trail" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Itinerary"></label>
+        <textarea asp-for="Itinerary" class="form-control"></textarea>
+        <span asp-validation-for="Itinerary" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Create</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

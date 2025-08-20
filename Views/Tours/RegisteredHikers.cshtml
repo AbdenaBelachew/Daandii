@@ -1,0 +1,154 @@
+@model Daandii.Models.Tour
+@{
+    ViewData["Title"] = "Registered Hikers for " + ViewData["TourTitle"];
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .hikers-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 15px;
+            text-align: center;
+        }
+        .card-header h5 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .card-body {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .guide-info {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .table-container {
+            overflow-y: auto;
+            max-height: 400px;
+        }
+        .table {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 600px; /* Ensures table is wide enough to trigger scrolling if needed */
+        }
+        .table th, .table td {
+            padding: 12px;
+            vertical-align: middle;
+            white-space: nowrap; /* Prevents text wrapping in cells */
+        }
+        .table thead {
+            background: #e9ecef;
+        }
+        .btn-back, .btn-export {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            transition: background 0.3s ease;
+            margin-right: 10px;
+        }
+        .btn-back {
+            background: #6c757d;
+        }
+        .btn-back:hover {
+            background: #5a6268;
+        }
+        .btn-export {
+            background: #ffc107;
+        }
+        .btn-export:hover {
+            background: #e0a800;
+        }
+        @@media (max-width: 767.98px) {
+            .hikers-container {
+                padding: 10px;
+            }
+            .card-body {
+                padding: 15px;
+            }
+            .table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hikers-container">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h5 class="m-0 font-weight-bold text-white">Registered Hikers for @ViewData["TourTitle"]</h5>
+            </div>
+            <div class="card-body">
+                <div class="guide-info">
+                    <h6><strong>Guide Details</strong></h6>
+                    <p><strong>Name:</strong> @Model.Guide.Name</p>
+                    <p><strong>Certification:</strong> @Model.Guide.Certification</p>
+                    <p><strong>Contact:</strong> @Model.Guide.Contact</p>
+                    @if (!string.IsNullOrEmpty(Model.Guide.Certification))
+                    {
+                        <p><strong>Certification File:</strong> <a href="@Model.Guide.Certification" target="_blank">View File</a></p>
+                    }
+                </div>
+                <h6><strong>Registered Hikers</strong></h6>
+                @if (Model.TourRegistrations.Any())
+                {
+                    <div class="table-container">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Registration Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var hiker in Model.TourRegistrations)
+                                {
+                                    <tr>
+                                        <td>@hiker.UserName</td>
+                                        <td>@hiker.Contacts</td>
+                                        <td>@hiker.RegistrationDate</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center text-muted">No hikers registered for this tour.</p>
+                }
+                <a asp-action="Index" asp-controller="Tours" class="btn btn-back">Back to Tours</a>
+                <a asp-action="ExportHikersToPdf" asp-controller="Tours" asp-route-id="@Model.Id" class="btn btn-export">Export to PDF</a>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="~/vendor/jquery/jquery.min.js"></script>
+        <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+        <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+        <script src="~/js/sb-admin-2.min.js"></script>
+    }
+</body>
+</html>

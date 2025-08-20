@@ -1,0 +1,67 @@
+@model IEnumerable<Daandii.Models.Permit>
+
+@{
+    ViewData["Title"] = "Permits";
+}
+
+<h2 class="mb-4">Permits List</h2>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+
+<table id="permitTable" class="display table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Team</th>
+            <th>Trail</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>QR Code</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TeamId</td>
+                <td>@item.Trail</td>
+                <td>@item.Date.ToString("yyyy-MM-dd")</td>
+                <td>
+                    <span class="badge bg-success">@item.Status</span>
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.QrCode))
+                    {
+                        <img src="@Html.Raw(item.QrCode)" alt="QR Code" width="80" height="80" class="img-thumbnail mb-2" />
+
+                        <br />
+
+                     <a href="@item.QrCode" download="Permit_QR_@(item.Id).png" class="btn btn-sm btn-outline-primary">
+                        Download
+                    </a>
+
+                    }
+                    else
+                    {
+                        <span class="text-muted">No QR</span>
+                    }
+                </td>
+
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#permitTable').DataTable({
+                pageLength: 10,
+                lengthChange: true,
+                searching: true,
+                ordering: true,
+                info: true
+            });
+        });
+    </script>
+}

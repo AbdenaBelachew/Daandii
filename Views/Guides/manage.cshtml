@@ -1,0 +1,115 @@
+@model IEnumerable<Daandii.Models.Guide>
+
+@{
+    ViewData["Title"] = "Guides";
+}
+
+<link href="~/css/sb-admin-2.min.css" rel="stylesheet" />
+<link href="~/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+<link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/sb-admin-2.min.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+
+<!-- Page Heading -->
+<h1 class="h3 mb-2" style="color: black;">Manage Guides</h1>
+<p class="mb-4">List of tour guides. DataTables is used to enhance the table with sorting, searching, and pagination.</p>
+
+<!-- DataTales Example -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Guides List</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead style="color: rgb(27, 19, 19);">
+                    <tr>
+                        <th>Name</th>
+                        <th>Contact</th>
+                        <th>Certification</th>
+                        <th>Created At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody style="color: rgb(49, 45, 45);">
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Contact)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Certification)</td>
+                            <td>@Html.DisplayFor(modelItem => item.CreatedAt)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Status)</td>
+                            <td>
+                                @if (item.Status != "Approved")
+                                {
+                                    <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#approveModal-@item.Id">
+                                        Approve
+                                    </button>
+                                    <!-- Modal -->
+                                    <div class="modal fade" id="approveModal-@item.Id" tabindex="-1" role="dialog" aria-labelledby="approveModalLabel-@item.Id" aria-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="approveModalLabel-@item.Id">Confirm Approval</h5>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Are you sure you want to approve the guide <strong>@item.Name</strong>?
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                                    <form asp-action="Approve" method="post" style="display: inline;">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="Gid" value="@item.Id" />
+                                                        <input type="hidden" name="action" value="approve" />
+                                                        <button type="submit" class="btn btn-success">Approve</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Approved</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/vendor/jquery/jquery.min.js"></script>
+<script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+
+@section Scripts {
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.min.js"></script>
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    
+   <script>
+     $(document).ready(function () {
+            $('#dataTable').DataTable({
+                pageLength: 5,
+                lengthMenu: [5, 10, 15, 25, 50],
+                responsive: true,
+                order: [[0, 'asc']], // Sort by first column (Name) by default
+                columnDefs: [
+                    { targets: '_all', className: 'dt-head-center dt-body-center' } // Center-align all columns
+                ]
+            });
+        });
+    </script>
+}
